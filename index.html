@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'" data-dsh-artifacts>
+<meta name="robots" content="noindex, nofollow" data-dsh-artifacts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Купика — список покупок для всей семьи</title>
+<meta name="description" content="Список покупок, который знает вся семья: несколько списков, голосовой ввод, рецепты. Работает без интернета, без рекламы и без наших серверов. Android 10 и новее.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf6;
+    --panel: #ffffff;
+    --fg: #17251c;
+    --muted: #5c6b60;
+    --line: #dfe5dd;
+    --brand: #2e7d32;
+    --brand-soft: #66bb6a;
+    --brand-pale: #e8f5e9;
+    --shadow: 0 1px 2px rgba(23, 37, 28, .06), 0 8px 24px rgba(23, 37, 28, .06);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101613;
+      --panel: #17201b;
+      --fg: #e8efe9;
+      --muted: #9db0a3;
+      --line: #2a3630;
+      --brand: #7cc47f;
+      --brand-soft: #4f9d54;
+      --brand-pale: #1c2a20;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.15rem 4rem; }
+  h1, h2, h3 { line-height: 1.18; letter-spacing: -.01em; }
+  h2 { font-size: 1.5rem; margin: 0 0 .4rem; }
+  section { margin-top: 3.5rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--brand); }
+
+  /* --- Шапка --- */
+  .hero { text-align: center; padding: 1.5rem 0 .5rem; }
+  .icon {
+    width: 104px; height: 104px; border-radius: 26px;
+    box-shadow: var(--shadow); background: #fff;
+  }
+  .hero h1 { font-size: 2.6rem; margin: 1.1rem 0 .3rem; }
+  .lead {
+    font-size: 1.12rem; color: var(--muted); max-width: 34rem;
+    margin: 0 auto 1.6rem;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .85rem 1.5rem; border-radius: 999px; font-weight: 650;
+    text-decoration: none; border: 2px solid transparent; min-height: 48px;
+  }
+  .btn.primary { background: var(--brand); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #0b140e; } }
+  .btn.ghost { border-color: var(--line); color: var(--fg); }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; }
+  .meta { margin-top: 1rem; font-size: .88rem; color: var(--muted); }
+
+  /* --- Макеты экранов --- */
+  .screens {
+    display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .phone {
+    width: 244px; border-radius: 26px; overflow: hidden;
+    background: var(--panel); box-shadow: var(--shadow);
+    border: 1px solid var(--line); flex: 0 0 auto;
+  }
+  .ph-head {
+    background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 100%);
+    color: #fff; padding: 14px 14px 12px;
+  }
+  .ph-top { display: flex; align-items: center; gap: 10px; }
+  .menu { width: 18px; }
+  .menu i, .menu b, .menu u {
+    display: block; height: 2px; background: #fff; border-radius: 2px; margin: 3px 0;
+  }
+  .ph-title { font-size: 1.02rem; font-weight: 700; }
+  .ph-sub { font-size: .64rem; color: #dcedc8; margin-top: 1px; }
+  .ph-progress { height: 4px; background: #81c784; border-radius: 2px; margin-top: 9px; }
+  .ph-progress span { display: block; height: 100%; width: 20%; background: #fff; border-radius: 2px; }
+  .ph-note { font-size: .6rem; color: #e8f5e9; margin-top: 5px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .stripe { width: 4px; align-self: stretch; border-radius: 2px; margin: -9px 0 -9px -12px; }
+  .circle {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--line); flex: 0 0 auto;
+  }
+  .circle.done {
+    border: none; background: #2e7d32; color: #fff;
+    display: grid; place-items: center; font-size: 11px; line-height: 1;
+  }
+  .row .name { font-size: .82rem; }
+  .row.done .name { color: var(--muted); text-decoration: line-through; }
+  .group { padding: 10px 12px 6px; font-size: .66rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); display: flex; justify-content: space-between; }
+  .add { display: flex; gap: 8px; align-items: center; padding: 12px; }
+  .field { flex: 1; background: var(--bg); border-radius: 999px; padding: 9px 13px; font-size: .74rem; color: var(--muted); }
+  .fab { width: 34px; height: 34px; border-radius: 50%; background: #2e7d32; color: #fff; display: grid; place-items: center; font-size: 19px; line-height: 1; }
+
+  .drawer-label { padding: 12px 14px 4px; font-size: .64rem; font-weight: 700; letter-spacing: .05em; color: var(--muted); }
+  .list-row { display: flex; align-items: center; gap: 8px; padding: 7px 14px; }
+  .list-row.active { background: var(--brand-pale); }
+  .list-row .tick { width: 16px; color: var(--brand); font-size: 12px; }
+  .list-row .lname { flex: 1; font-size: .78rem; }
+  .list-row.active .lname { font-weight: 700; }
+  .list-row .count { font-size: .7rem; color: var(--muted); }
+  .list-row .pencil { color: var(--muted); font-size: 11px; }
+  .new-list { display: flex; align-items: center; gap: 8px; padding: 9px 14px; color: var(--brand); font-size: .78rem; font-weight: 600; }
+  .cap { text-align: center; font-size: .82rem; color: var(--muted); margin-top: .9rem; }
+
+  /* --- Возможности --- */
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 1.15rem 1.2rem;
+  }
+  .card h3 { font-size: 1.02rem; margin: 0 0 .35rem; }
+  .card p { margin: 0; font-size: .93rem; color: var(--muted); }
+  .dot {
+    width: 34px; height: 34px; border-radius: 11px; background: var(--brand-pale);
+    color: var(--brand); display: grid; place-items: center; margin-bottom: .7rem;
+    font-size: 17px; font-weight: 700;
+  }
+
+  /* --- Установка --- */
+  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+  ol.steps li {
+    counter-increment: step; position: relative; padding-left: 2.6rem;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding-block: 1rem; padding-right: 1.1rem; font-size: .95rem;
+  }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 1rem; top: .95rem;
+    width: 24px; height: 24px; border-radius: 50%; background: var(--brand);
+    color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center;
+  }
+  @media (prefers-color-scheme: dark) { ol.steps li::before { color: #0b140e; } }
+  .warn {
+    margin-top: 1rem; padding: .95rem 1.1rem; border-radius: var(--radius);
+    background: var(--brand-pale); border: 1px solid var(--line); font-size: .93rem;
+  }
+
+  /* --- Детали --- */
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; margin-top: .8rem; }
+  summary { cursor: pointer; font-weight: 600; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .84em; }
+  .sum { display: block; overflow-wrap: anywhere; color: var(--muted); font-size: .82rem; margin-top: .5rem; }
+  footer { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <img class="icon" src="app_icon.png" alt="Знак приложения «Купика» — авокадо" width="104" height="104">
+    <h1>Купика</h1>
+    <p class="lead">
+      Список покупок, который знает вся семья. Несколько списков, голосовой набор
+      и рецепты. Работает без интернета, не показывает рекламу
+      и не собирает о вас ничего.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/pankovivan/kupika-releases/releases/download/v0.1.6/kupika-0.1.6-arm64.apk">
+        Скачать для Android
+      </a>
+      <a class="btn ghost" href="https://github.com/pankovivan/kupika-releases/releases/download/v0.1.6/kupika-0.1.6-armv7.apk">
+        Для старых телефонов
+      </a>
+    </div>
+    <p class="meta">Версия 0.1.6 (сборка 7) · Android 10 и новее · 55,6 МБ</p>
+  </header>
+
+  <section class="screens" aria-label="Как выглядит приложение">
+    <div>
+      <div class="phone" role="img" aria-label="Экран списка: продукты с цветными полосами категорий и группа купленного">
+        <div class="ph-head">
+          <div class="ph-top">
+            <div class="menu" aria-hidden="true"><i></i><b></b><u></u></div>
+            <div>
+              <div class="ph-title">Продукты</div>
+              <div class="ph-sub">Семья: Ивановы</div>
+            </div>
+          </div>
+          <div class="ph-progress"><span></span></div>
+          <div class="ph-note">куплено 2 из 10</div>
+        </div>
+
+        <div class="row"><span class="stripe" style="background:#8e24aa"></span><span class="circle"></span><span class="name">Гречка</span></div>
+        <div class="row"><span class="stripe" style="background:#8e24aa"></span><span class="circle"></span><span class="name">Макароны</span></div>
+        <div class="row"><span class="stripe" style="background:#78909c"></span><span class="circle"></span><span class="name">Пельмени</span></div>
+        <div class="row"><span class="stripe" style="background:#1e88e5"></span><span class="circle"></span><span class="name">Кефир</span></div>
+        <div class="row"><span class="stripe" style="background:#1e88e5"></span><span class="circle"></span><span class="name">Молоко</span></div>
+        <div class="row"><span class="stripe" style="background:#e53935"></span><span class="circle"></span><span class="name">Курица</span></div>
+        <div class="group"><span>КУПЛЕНО · 2</span><span>свернуть</span></div>
+        <div class="row done"><span class="circle done">✓</span><span class="name">Яблоки</span></div>
+        <div class="row done"><span class="circle done">✓</span><span class="name">Хлеб</span></div>
+        <div class="add"><span class="field">Добавить продукт</span><span class="fab">+</span></div>
+      </div>
+      <p class="cap">Список: категории — цветной полосой, без лишних заголовков</p>
+    </div>
+
+    <div>
+      <div class="phone" role="img" aria-label="Боковая панель: несколько списков, рецепты, приглашение в семью">
+        <div class="ph-head">
+          <div class="ph-title" style="font-size:.82rem;font-weight:400;opacity:.85">Купика</div>
+          <div class="ph-title" style="font-size:1.25rem;">Продукты</div>
+          <div class="ph-sub">Семья: Ивановы</div>
+          <div class="ph-progress"><span></span></div>
+          <div class="ph-note">куплено 2 из 10</div>
+        </div>
+        <div class="drawer-label">СПИСКИ</div>
+        <div class="list-row active"><span class="tick">✓</span><span class="lname">Продукты</span><span class="count">12</span><span class="pencil">✎</span></div>
+        <div class="list-row"><span class="tick"></span><span class="lname">Дача</span><span class="count">3</span><span class="pencil">✎</span></div>
+        <div class="list-row"><span class="tick"></span><span class="lname">Работа</span><span class="pencil">✎</span></div>
+        <div class="new-list"><span>＋</span><span>Новый список</span></div>
+        <div class="row"><span class="circle" style="border-radius:6px"></span><span class="name">Рецепты</span></div>
+        <div class="row"><span class="circle" style="border-radius:6px"></span><span class="name">Пригласить в семью</span></div>
+        <div class="row" style="margin-top:26px"><span class="circle" style="border-radius:6px"></span><span class="name">Настройки</span></div>
+        <div class="row"><span class="circle" style="border-radius:6px"></span><span class="name">О программе</span></div>
+      </div>
+      <p class="cap">Боковая панель: списки сверху, остальное ниже</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Что умеет</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="dot">≡</div>
+        <h3>Несколько списков</h3>
+        <p>«Продукты», «Дача», «Работа» — отдельно друг от друга. Приложение
+           откроет тот список, в который вы писали последним.</p>
+      </div>
+      <div class="card">
+        <div class="dot">⌨</div>
+        <h3>Набор одной строкой</h3>
+        <p>«молоко, хлеб, сыр» — и три позиции в списке. Что покупаете часто,
+           предлагается первым.</p>
+      </div>
+      <div class="card">
+        <div class="dot">◉</div>
+        <h3>Голосом</h3>
+        <p>Диктуете список — он оказывается в приложении. Распознавание идёт
+           на телефоне: запись никуда не отправляется.</p>
+      </div>
+      <div class="card">
+        <div class="dot">▮</div>
+        <h3>Порядок как в магазине</h3>
+        <p>Молочное рядом с молочным. Категория видна цветной полосой, без
+           заголовков, которые занимают полэкрана.</p>
+      </div>
+      <div class="card">
+        <div class="dot">◎</div>
+        <h3>Вся семья</h3>
+        <p>Несколько телефонов — один список. Второй телефон подключается
+           по QR-коду, и покупки сразу видны у обоих.</p>
+      </div>
+      <div class="card">
+        <div class="dot">▤</div>
+        <h3>Рецепты</h3>
+        <p>Вставили ссылку на рецепт с сайта — продукты его состава добавлены
+           в список отдельной подгруппой.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Как установить</h2>
+    <ol class="steps">
+      <li>Нажмите «Скачать для Android» и дождитесь загрузки файла.</li>
+      <li>Откройте его. Если телефон спросит про установку из этого источника —
+         разрешите: приложение ставится не из магазина.</li>
+      <li>Запустите и введите адрес хранилища и код семьи — их выдаёт тот, кто
+         завёл семью. Дальше всё приходит само.</li>
+    </ol>
+    <div class="warn">
+      <strong>Если Купика уже стояла.</strong> Подпись приложения сменилась,
+      поэтому старую версию нужно удалить и поставить заново. Список не
+      потеряется: он лежит на стенде и придёт обратно при подключении.
+    </div>
+  </section>
+
+  <section>
+    <h2>Что стоит знать до установки</h2>
+    <div class="card">
+      <h3>Голос включается не сразу</h3>
+      <p>Модель распознавания весит 232 МБ, поэтому она не входит в установочный
+         файл — иначе приложение весило бы четверть гигабайта. Она скачивается
+         один раз при первом включении микрофона. После этого распознавание
+         работает без интернета.</p>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <h3>Где лежат данные</h3>
+      <p>На стенде платформы, который вы подключили, или в вашей собственной
+         базе. Своих серверов у Купики нет: приложению некуда отправлять
+         ваши покупки, кроме того хранилища, которое вы указали сами.</p>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <h3>Без интернета</h3>
+      <p>Список работает всегда. Изменения уходят в хранилище, когда связь
+         появится, — в магазине с плохой сетью это заметно.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Файлы и проверка</h2>
+    <p class="meta">Если хотите убедиться, что скачали именно нашу сборку, сверьте контрольную сумму.</p>
+    <details>
+      <summary>Контрольные суммы (SHA-256)</summary>
+      <p><code>kupika-0.1.6-arm64.apk</code> — 58 331 432 байт
+        <span class="sum">4ad7b581207495c476b8210bcb025a8ac08da36921242b1a223a6c7a61c9ce98</span></p>
+      <p><code>kupika-0.1.6-armv7.apk</code> — 46 025 632 байт
+        <span class="sum">fbf8e8f2d939797db5abc385ed9c2588924e5de17f5453d3b17f981517916016</span></p>
+      <p>Какой файл нужен: почти всем телефонам последних лет — <code>arm64</code>.
+         Если он не ставится с ошибкой «приложение не установлено», берите
+         <code>armv7</code>.</p>
+    </details>
+    <p class="meta" style="margin-top:1rem">
+      Все выпуски: <a href="https://github.com/pankovivan/kupika-releases/releases">github.com/pankovivan/kupika-releases</a>
+    </p>
+  </section>
+
+  <footer>
+    Купика — списки покупок для семьи. Без рекламы и без слежки.<br>
+    Сделано на Flutter. Android 10 и новее.
+  </footer>
+
+</main>
+</body>
+</html>

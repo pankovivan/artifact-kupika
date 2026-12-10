@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "artifacts": {
+    "kupika": {
+      "id": "kupika",
+      "title": "Купика — список покупок для всей семьи",
+      "kind": "html",
+      "createdAt": "2026-12-10T17:43:49.773Z",
+      "updatedAt": "2026-12-10T17:43:49.773Z",
+      "rev": 1,
+      "files": [
+        "app_icon.png",
+        "index.html"
+      ],
+      "description": "Страница приложения «Купика» со ссылкой на скачивание APK"
+    }
+  },
+  "tombstones": []
+}
